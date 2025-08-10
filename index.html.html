@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cronograma do Curso de Direito</title>
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#9ca3af;--text:#e5e7eb;--accent:#22d3ee;--chip:#1f2937;--ok:#10b981;--danger:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a 40%);color:var(--text);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif}
+    .container{max-width:1100px;margin:auto;padding:28px 16px 80px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .title{font-size:clamp(22px,2.6vw,32px);font-weight:800;letter-spacing:.2px}
+    .subtitle{color:var(--muted);font-size:14px}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+    @media (max-width: 900px){.grid{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg,#121a2c,#0d1526);border:1px solid #1f2a41;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card h2{margin:0 0 8px;font-size:18px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .row-3{grid-template-columns:repeat(3,1fr)}
+    label{font-size:12px;color:var(--muted)}
+    input,select{width:100%;padding:10px 12px;margin-top:6px;border-radius:10px;border:1px solid #263148;background:#0b1220;color:var(--text)}
+    .btn{cursor:pointer;border:1px solid #2a3755;background:#0b1220;color:#e7f9ff;padding:10px 14px;border-radius:12px;font-weight:600}
+    .btn:hover{border-color:#3d4d76}
+    .btn.primary{background:linear-gradient(180deg,#0ea5b6,#0891b2);border-color:#0ea5b6;color:#051f24}
+    .btn.ghost{background:transparent}
+    .btn.danger{border-color:var(--danger);color:#ffd7d7}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{background:var(--chip);border:1px solid #2b3656;padding:8px 10px;border-radius:999px;cursor:pointer;color:#d1d5db;font-size:14px}
+    .chip.active{background:linear-gradient(180deg,#233053,#1a2441);border-color:#46c6dd;color:#c9f7ff;box-shadow:0 0 0 2px rgba(34,211,238,.15) inset}
+    .list{display:grid;gap:10px;margin-top:12px}
+    .class-card{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:linear-gradient(180deg,#0b1220,#0b1323);border:1px solid #1c2742;border-radius:16px;padding:12px}
+    .class-title{font-weight:700}
+    .muted{color:var(--muted)}
+    .badge{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid #2b3656;background:#0b1220;color:#bfeaff}
+    .right{display:flex;gap:8px;align-items:center}
+    .empty{padding:22px;border:1px dashed #2a3755;border-radius:12px;color:#9fb0d0;background:#0b1220;opacity:.9}
+    .hr{height:1px;background:linear-gradient(90deg,transparent,#1f2a41,transparent);margin:12px 0}
+    .footer-note{margin-top:12px;color:#93a3c7;font-size:12px}
+    .kbd{border:1px solid #32405f;background:#0b1220;padding:2px 6px;border-radius:6px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-size:12px;color:#d5e1ff}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid #284066}
+    .success{color:#aff3de}
+    .flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .space{height:6px}
+    .small{font-size:12px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="title">Cronograma – Curso de Direito</div>
+        <div class="subtitle">Cadastre as aulas e gere um link para os alunos pesquisarem por <strong>período</strong> e <strong>dia da semana</strong>.</div>
+      </div>
+      <div class="toolbar">
+        <button id="btn-copy-link" class="btn">Copiar link para alunos</button>
+        <button id="btn-export" class="btn ghost" title="Baixar JSON">Exportar</button>
+        <label class="btn ghost" title="Carregar JSON" for="import-json">Importar<input id="import-json" class="hidden" type="file" accept="application/json" /></label>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Painel de cadastro -->
+      <section id="admin-card" class="card">
+        <h2>Cadastro de Aula</h2>
+        <div class="row">
+          <div>
+            <label>Disciplina
+              <input id="f-disciplina" placeholder="Direito Constitucional I" />
+            </label>
+          </div>
+          <div>
+            <label>Professor(a)
+              <input id="f-professor" placeholder="Nome do(a) professor(a)" />
+            </label>
+          </div>
+        </div>
+        <div class="row-3 row">
+          <div>
+            <label>Dia da semana
+              <select id="f-dia">
+                <option value="">Selecione…</option>
+                <option>Segunda</option>
+                <option>Terça</option>
+                <option>Quarta</option>
+                <option>Quinta</option>
+                <option>Sexta</option>
+                <option>Sábado</option>
+              </select>
+            </label>
+          </div>
+          <div>
+            <label>Período
+              <select id="f-periodo">
+                <option value="">Selecione…</option>
+                <option>Matutino</option>
+                <option>Noturno</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <div>
+              <label>Início
+                <input id="f-inicio" type="time" />
+              </label>
+            </div>
+            <div>
+              <label>Fim
+                <input id="f-fim" type="time" />
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Sala
+              <input id="f-sala" placeholder="201" />
+            </label>
+          </div>
+          <div>
+            <label>Bloco
+              <input id="f-bloco" placeholder="B" />
+            </label>
+          </div>
+        </div>
+        <div class="space"></div>
+        <div class="toolbar">
+          <button id="btn-add" class="btn primary">Adicionar aula</button>
+          <span id="save-hint" class="pill small success">Dados salvos localmente</span>
+        </div>
+        <div class="footer-note">Dica: pressione <span class="kbd">Ctrl</span> + <span class="kbd">S</span> para salvar/exportar rapidamente.</div>
+      </section>
+
+      <!-- Painel de busca para alunos -->
+      <section class="card">
+        <h2>Pesquisar por Período e Dia</h2>
+        <div class="small muted">Clique em um período e em um dia para ver as aulas correspondentes.</div>
+        <div class="hr"></div>
+
+        <div>
+          <div class="muted small">Período</div>
+          <div id="chips-periodo" class="chips" role="group" aria-label="Filtro período">
+            <button class="chip" data-value="Matutino">Matutino</button>
+            <button class="chip" data-value="Noturno">Noturno</button>
+          </div>
+        </div>
+        <div class="space"></div>
+        <div>
+          <div class="muted small">Dia da semana</div>
+          <div id="chips-dia" class="chips" role="group" aria-label="Filtro dia">
+            <button class="chip" data-value="Segunda">Segunda</button>
+            <button class="chip" data-value="Terça">Terça</button>
+            <button class="chip" data-value="Quarta">Quarta</button>
+            <button class="chip" data-value="Quinta">Quinta</button>
+            <button class="chip" data-value="Sexta">Sexta</button>
+            <button class="chip" data-value="Sábado">Sábado</button>
+          </div>
+        </div>
+        <div class="space"></div>
+        <div class="toolbar">
+          <button id="btn-clear" class="btn ghost">Limpar seleção</button>
+        </div>
+        <div class="hr"></div>
+        <div id="result" class="list"></div>
+        <div id="empty" class="empty hidden">Selecione um <strong>período</strong> e um <strong>dia</strong> para ver as aulas.</div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:18px">
+      <h2>Suas aulas cadastradas</h2>
+      <div id="admin-list" class="list"></div>
+      <div id="admin-empty" class="empty">Nenhuma aula cadastrada ainda.</div>
+    </section>
+  </div>
+
+  <script>
+    const $ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+    const STORAGE_KEY = 'cronogramaDireito:v1';
+
+    const state = {
+      aulas: [],
+      filtro: { periodo: null, dia: null },
+      modoAluno: false, // true quando vier com ?view=aluno
+    };
+
+    function uid(){ return Math.random().toString(36).slice(2,9) }
+
+    function salvarLocal(){
+      if(state.modoAluno) return; // não sobrescrever quando for link de aluno
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.aulas));
+      const hint = document.getElementById('save-hint');
+      if(hint){ hint.style.opacity = 1; setTimeout(()=> hint.style.opacity = .6, 900); }
+    }
+
+    function carregarLocal(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(raw){ state.aulas = JSON.parse(raw); }
+      }catch(e){ console.warn('LocalStorage inválido', e) }
+    }
+
+    function fromHash(){
+      const hash = location.hash;
+      if(hash.startsWith('#data=')){
+        try{
+          const b64 = decodeURIComponent(hash.slice(6));
+          const json = fromBase64Utf8(b64);
+          const arr = JSON.parse(json);
+          if(Array.isArray(arr)) state.aulas = arr;
+          state.modoAluno = true;
+        }catch(e){ console.warn('Falha ao ler dados do link', e) }
+      }
+    }
+
+    function applyViewMode(){
+      const params = new URLSearchParams(location.search);
+      if(params.get('view') === 'aluno'){
+        state.modoAluno = true;
+      }
+      if(state.modoAluno){
+        $('#admin-card').classList.add('hidden');
+        $('#btn-copy-link').classList.add('hidden');
+        $('#btn-export').classList.add('hidden');
+        const lbl = document.querySelector('label[for="import-json"]');
+        if(lbl) lbl.classList.add('hidden');
+      }
+    }
+
+    function renderAdminList(){
+      const list = $('#admin-list');
+      const empty = $('#admin-empty');
+      list.innerHTML = '';
+      if(!state.aulas.length){ empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      const ordenar = (a,b)=>{
+        const dias = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+        const iA = dias.indexOf(a.dia), iB = dias.indexOf(b.dia);
+        if(iA!==iB) return iA-iB;
+        if(a.periodo!==b.periodo) return a.periodo.localeCompare(b.periodo);
+        return (a.inicio||'').localeCompare(b.inicio||'');
+      };
+      state.aulas.slice().sort(ordenar).forEach(a=>{
+        const el = document.createElement('div');
+        el.className = 'class-card';
+        el.innerHTML = `
+          <div>
+            <div class="class-title">${a.disciplina} <span class="badge">${a.periodo}</span></div>
+            <div class="muted small">${a.dia} • ${a.inicio||''}${a.fim?` – ${a.fim}`:''} • Prof. ${a.professor}</div>
+            <div class="small">Sala ${a.sala} • Bloco ${a.bloco}</div>
+          </div>
+          <div class="right">
+            ${state.modoAluno? '' : `<button class="btn ghost" data-act="del" data-id="${a.id}">Remover</button>`}
+          </div>`;
+        list.appendChild(el);
+      });
+      if(!state.modoAluno){
+        list.addEventListener('click', (ev)=>{
+          const b = ev.target.closest('button[data-act="del"]');
+          if(!b) return;
+          const id = b.getAttribute('data-id');
+          state.aulas = state.aulas.filter(x=>x.id!==id);
+          salvarLocal();
+          renderAdminList();
+          renderBusca();
+        }, { once: true });
+      }
+    }
+
+    function chipGroupBehavior(groupEl, key){
+      groupEl.addEventListener('click', (ev)=>{
+        const chip = ev.target.closest('.chip');
+        if(!chip) return;
+        // toggle para permitir desmarcar
+        const val = chip.dataset.value;
+        if(state.filtro[key] === val){ state.filtro[key] = null; }
+        else { state.filtro[key] = val; }
+        // atualizar UI
+        $$('.chip', groupEl).forEach(c=> c.classList.toggle('active', c.dataset.value===state.filtro[key]));
+        renderBusca();
+      });
+    }
+
+    function renderBusca(){
+      const r = $('#result');
+      const empty = $('#empty');
+      r.innerHTML = '';
+      const { periodo, dia } = state.filtro;
+      if(!periodo || !dia){ empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      let found = state.aulas.filter(a=> a.periodo===periodo && a.dia===dia);
+      found.sort((a,b)=> (a.inicio||'').localeCompare(b.inicio||''));
+      if(!found.length){
+        const el = document.createElement('div');
+        el.className = 'empty';
+        el.textContent = 'Nenhuma aula encontrada para os filtros selecionados.';
+        r.appendChild(el); return;
+      }
+      found.forEach(a=>{
+        const el = document.createElement('div');
+        el.className = 'class-card';
+        el.innerHTML = `
+          <div>
+            <div class="class-title">${a.disciplina}</div>
+            <div class="muted small">Prof. ${a.professor}</div>
+            <div class="small">${a.inicio||''}${a.fim?` – ${a.fim}`:''} • Sala ${a.sala} • Bloco ${a.bloco}</div>
+          </div>
+          <div class="right"><span class="badge">${a.dia}</span><span class="badge">${a.periodo}</span></div>`;
+        r.appendChild(el);
+      });
+    }
+
+    function addAula(){
+      const disciplina = $('#f-disciplina').value.trim();
+      const professor = $('#f-professor').value.trim();
+      const dia = $('#f-dia').value;
+      const periodo = $('#f-periodo').value;
+      const inicio = $('#f-inicio').value;
+      const fim = $('#f-fim').value;
+      const sala = $('#f-sala').value.trim();
+      const bloco = $('#f-bloco').value.trim();
+
+      if(!disciplina || !professor || !dia || !periodo || !sala || !bloco){
+        alert('Preencha ao menos: disciplina, professor, dia, período, sala e bloco.');
+        return;
+      }
+
+      state.aulas.push({ id: uid(), disciplina, professor, dia, periodo, inicio, fim, sala, bloco });
+      salvarLocal();
+      renderAdminList();
+      renderBusca();
+
+      // limpar campos principais (mantém dia/periodo para cadastros em série)
+      $('#f-disciplina').value = '';
+      $('#f-professor').value = '';
+      $('#f-inicio').value = '';
+      $('#f-fim').value = '';
+      $('#f-sala').value = '';
+      $('#f-bloco').value = '';
+      $('#f-disciplina').focus();
+    }
+
+    // Base64 seguro para UTF-8 (evita erro com acentos)
+    function toBase64Utf8(str){
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+    function fromBase64Utf8(b64){
+      return decodeURIComponent(escape(atob(b64)));
+    }
+
+    function copyLinkParaAlunos(){
+      const json = JSON.stringify(state.aulas);
+      const b64 = toBase64Utf8(json); // suporta acentos
+      const base = location.href.split('#')[0];
+      const url = `${base.split('?')[0]}?view=aluno#data=${encodeURIComponent(b64)}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(()=>{
+          alert('Link copiado! Envie aos alunos para acesso em modo leitura e pesquisa.');
+        }).catch(()=>{
+          prompt('Não foi possível copiar automaticamente. Copie o link abaixo:', url);
+        });
+      } else {
+        prompt('Copie o link abaixo:', url);
+      }
+    }
+
+    function exportJSON(){
+      const blob = new Blob([JSON.stringify(state.aulas, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'cronograma-direito.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function importJSON(file){
+      const reader = new FileReader();
+      reader.onload = () => {
+        try{
+          const data = JSON.parse(reader.result);
+          if(Array.isArray(data)){
+            state.aulas = data.map(x=> ({...x, id: x.id || uid()}));
+            salvarLocal();
+            renderAdminList();
+            renderBusca();
+          } else { alert('Arquivo inválido. Esperado um array JSON.'); }
+        }catch(e){ alert('Falha ao ler o arquivo: '+e.message) }
+      };
+      reader.readAsText(file);
+    }
+
+    function setupShortcuts(){
+      window.addEventListener('keydown', (e)=>{
+        if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){
+          e.preventDefault();
+          exportJSON();
+        }
+      });
+    }
+
+    function init(){
+      fromHash();
+      if(!state.modoAluno) carregarLocal();
+      applyViewMode();
+      renderAdminList();
+      renderBusca();
+
+      $('#btn-add').addEventListener('click', addAula);
+      $('#btn-copy-link').addEventListener('click', copyLinkParaAlunos);
+      $('#btn-export').addEventListener('click', exportJSON);
+      const inputImport = document.getElementById('import-json');
+      if(inputImport){ inputImport.addEventListener('change', (e)=> e.target.files[0] && importJSON(e.target.files[0])); }
+      chipGroupBehavior($('#chips-periodo'), 'periodo');
+      chipGroupBehavior($('#chips-dia'), 'dia');
+      $('#btn-clear').addEventListener('click', ()=>{
+        state.filtro = { periodo:null, dia:null };
+        $$('#chips-periodo .chip').forEach(c=> c.classList.remove('active'));
+        $$('#chips-dia .chip').forEach(c=> c.classList.remove('active'));
+        renderBusca();
+      });
+      setupShortcuts();
+
+      // Dados de exemplo (somente na primeira execução, sem dados)
+      if(!state.modoAluno && state.aulas.length===0){
+        state.aulas = [
+          {id:uid(), disciplina:'Direito Constitucional I', professor:'Ana Paula Silva', dia:'Segunda', periodo:'Matutino', inicio:'08:00', fim:'09:40', sala:'201', bloco:'B'},
+          {id:uid(), disciplina:'Processo Civil II', professor:'R. Andrade', dia:'Terça', periodo:'Noturno', inicio:'19:00', fim:'21:00', sala:'305', bloco:'C'},
+          {id:uid(), disciplina:'Direito Penal I', professor:'Marcos Tavares', dia:'Quarta', periodo:'Matutino', inicio:'10:00', fim:'11:40', sala:'104', bloco:'A'}
+        ];
+        salvarLocal();
+        renderAdminList();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
